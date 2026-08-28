@@ -1,0 +1,609 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Math Quiz Game</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #141e30, #243b55);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.game {
+    width: 100%;
+    max-width: 850px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 25px;
+    padding: 30px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+
+h1 {
+    text-align: center;
+    font-size: 42px;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #cbd5e1;
+    margin-bottom: 25px;
+}
+
+.top {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.box {
+    flex: 1;
+    background: rgba(0,0,0,0.25);
+    padding: 15px;
+    border-radius: 15px;
+    text-align: center;
+}
+
+.box span {
+    display: block;
+    color: #94a3b8;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.box strong {
+    font-size: 24px;
+}
+
+.timer {
+    color: #facc15;
+}
+
+.progress-container {
+    height: 10px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 30px;
+}
+
+.progress {
+    height: 100%;
+    width: 0%;
+    background: #22c55e;
+    transition: width 0.3s;
+}
+
+.question {
+    font-size: 30px;
+    text-align: center;
+    margin-bottom: 30px;
+    min-height: 80px;
+}
+
+.answers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.answer {
+    border: 2px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.08);
+    color: white;
+    padding: 20px;
+    border-radius: 15px;
+    font-size: 19px;
+    cursor: pointer;
+    transition: 0.2s;
+    text-align: left;
+}
+
+.answer:hover {
+    background: rgba(255,255,255,0.18);
+    transform: translateY(-2px);
+}
+
+.answer.selected {
+    border-color: #38bdf8;
+    background: rgba(56,189,248,0.2);
+}
+
+.answer.correct {
+    background: rgba(34,197,94,0.3);
+    border-color: #22c55e;
+}
+
+.answer.wrong {
+    background: rgba(239,68,68,0.3);
+    border-color: #ef4444;
+}
+
+button.next {
+    width: 100%;
+    margin-top: 25px;
+    padding: 17px;
+    border: none;
+    border-radius: 15px;
+    background: #2563eb;
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button.next:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+button.next:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.result {
+    text-align: center;
+    display: none;
+}
+
+.result h2 {
+    font-size: 45px;
+    margin-bottom: 15px;
+}
+
+.final-score {
+    font-size: 70px;
+    font-weight: bold;
+    margin: 20px;
+}
+
+.message {
+    font-size: 22px;
+    color: #cbd5e1;
+    margin-bottom: 25px;
+}
+
+.restart {
+    border: none;
+    padding: 16px 35px;
+    border-radius: 15px;
+    background: #22c55e;
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+@media(max-width: 600px) {
+    .game {
+        padding: 20px;
+    }
+
+    h1 {
+        font-size: 32px;
+    }
+
+    .answers {
+        grid-template-columns: 1fr;
+    }
+
+    .question {
+        font-size: 24px;
+    }
+
+    .top {
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+    <div id="quizScreen">
+
+        <h1>Math Quiz</h1>
+        <p class="subtitle">25 Questions • 10 Minutes</p>
+
+        <div class="top">
+            <div class="box">
+                <span>QUESTION</span>
+                <strong id="questionNumber">1 / 25</strong>
+            </div>
+
+            <div class="box">
+                <span>SCORE</span>
+                <strong id="score">0</strong>
+            </div>
+
+            <div class="box">
+                <span>TIME</span>
+                <strong class="timer" id="timer">10:00</strong>
+            </div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress" id="progress"></div>
+        </div>
+
+        <div class="question" id="question"></div>
+
+        <div class="answers" id="answers"></div>
+
+        <button class="next" id="nextBtn" disabled>
+            Next Question →
+        </button>
+
+    </div>
+
+    <div class="result" id="resultScreen">
+
+        <h2>Quiz Complete!</h2>
+
+        <div class="final-score" id="finalScore">
+            0 / 25
+        </div>
+
+        <div class="message" id="message"></div>
+
+        <button class="restart" onclick="restartQuiz()">
+            Play Again
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+const questions = [
+
+    {
+        q: "What is 24 × 6?",
+        a: ["124", "134", "144", "154"],
+        correct: 2
+    },
+
+    {
+        q: "What is 15² − 10²?",
+        a: ["125", "100", "150", "75"],
+        correct: 0
+    },
+
+    {
+        q: "If 3x + 7 = 25, what is x?",
+        a: ["5", "6", "7", "8"],
+        correct: 1
+    },
+
+    {
+        q: "What is 3/4 + 1/8?",
+        a: ["5/8", "7/8", "1", "3/8"],
+        correct: 1
+    },
+
+    {
+        q: "What is 30% of 250?",
+        a: ["50", "65", "75", "85"],
+        correct: 2
+    },
+
+    {
+        q: "What is the perimeter of a rectangle with length 12 cm and width 5 cm?",
+        a: ["34 cm", "30 cm", "24 cm", "17 cm"],
+        correct: 0
+    },
+
+    {
+        q: "What is 7 × 8 − 12?",
+        a: ["42", "44", "46", "52"],
+        correct: 1
+    },
+
+    {
+        q: "What is √169?",
+        a: ["11", "12", "13", "14"],
+        correct: 2
+    },
+
+    {
+        q: "What is 2.5 × 4?",
+        a: ["8", "9", "10", "12"],
+        correct: 2
+    },
+
+    {
+        q: "A number increased by 9 equals 21. What is the number?",
+        a: ["10", "11", "12", "13"],
+        correct: 2
+    },
+
+    {
+        q: "What is 5³?",
+        a: ["25", "75", "100", "125"],
+        correct: 3
+    },
+
+    {
+        q: "What is 144 ÷ 12?",
+        a: ["10", "11", "12", "14"],
+        correct: 2
+    },
+
+    {
+        q: "What is 0.75 as a fraction in simplest form?",
+        a: ["1/2", "2/3", "3/4", "4/5"],
+        correct: 2
+    },
+
+    {
+        q: "What is the area of a triangle with base 10 cm and height 6 cm?",
+        a: ["20 cm²", "30 cm²", "40 cm²", "60 cm²"],
+        correct: 1
+    },
+
+    {
+        q: "If 5x = 45, what is x?",
+        a: ["7", "8", "9", "10"],
+        correct: 2
+    },
+
+    {
+        q: "What is 18 + 24 ÷ 6?",
+        a: ["7", "20", "22", "42"],
+        correct: 2
+    },
+
+    {
+        q: "What is the mean of 6, 8, 10, and 12?",
+        a: ["8", "9", "10", "11"],
+        correct: 1
+    },
+
+    {
+        q: "What is 4² + 3²?",
+        a: ["12", "20", "24", "25"],
+        correct: 3
+    },
+
+    {
+        q: "A shirt costs ₹800 and is discounted by 25%. What is the discount amount?",
+        a: ["₹150", "₹180", "₹200", "₹250"],
+        correct: 2
+    },
+
+    {
+        q: "What is the next number: 3, 6, 12, 24, ?",
+        a: ["36", "42", "48", "52"],
+        correct: 2
+    },
+
+    {
+        q: "What is 7/10 − 2/10?",
+        a: ["1/2", "3/10", "4/10", "6/10"],
+        correct: 0
+    },
+
+    {
+        q: "What is 2(5 + 7)?",
+        a: ["17", "20", "24", "28"],
+        correct: 2
+    },
+
+    {
+        q: "If a = 4 and b = 3, what is a² + b²?",
+        a: ["7", "16", "24", "25"],
+        correct: 3
+    },
+
+    {
+        q: "What is 20% of 90?",
+        a: ["15", "18", "20", "22"],
+        correct: 1
+    },
+
+    {
+        q: "If 2x + 5 = 17, what is x?",
+        a: ["5", "6", "7", "8"],
+        correct: 1
+    }
+
+];
+
+let currentQuestion = 0;
+let score = 0;
+let selected = false;
+let timeLeft = 600;
+let timerInterval;
+
+const questionElement = document.getElementById("question");
+const answersElement = document.getElementById("answers");
+const nextBtn = document.getElementById("nextBtn");
+const scoreElement = document.getElementById("score");
+const questionNumber = document.getElementById("questionNumber");
+const timerElement = document.getElementById("timer");
+const progressElement = document.getElementById("progress");
+
+function startQuiz() {
+
+    currentQuestion = 0;
+    score = 0;
+    selected = false;
+    timeLeft = 600;
+
+    document.getElementById("quizScreen").style.display = "block";
+    document.getElementById("resultScreen").style.display = "none";
+
+    scoreElement.textContent = "0";
+
+    loadQuestion();
+
+    clearInterval(timerInterval);
+
+    timerInterval = setInterval(updateTimer, 1000);
+}
+
+function loadQuestion() {
+
+    selected = false;
+    nextBtn.disabled = true;
+
+    const q = questions[currentQuestion];
+
+    questionElement.textContent = q.q;
+
+    questionNumber.textContent =
+        `${currentQuestion + 1} / ${questions.length}`;
+
+    progressElement.style.width =
+        `${(currentQuestion / questions.length) * 100}%`;
+
+    answersElement.innerHTML = "";
+
+    q.a.forEach((answer, index) => {
+
+        const button = document.createElement("button");
+
+        button.className = "answer";
+        button.textContent =
+            `${String.fromCharCode(65 + index)}. ${answer}`;
+
+        button.onclick = () => selectAnswer(index, button);
+
+        answersElement.appendChild(button);
+
+    });
+}
+
+function selectAnswer(index, button) {
+
+    if (selected) return;
+
+    selected = true;
+
+    const q = questions[currentQuestion];
+    const buttons = document.querySelectorAll(".answer");
+
+    buttons.forEach(b => b.disabled = true);
+
+    if (index === q.correct) {
+
+        score++;
+        scoreElement.textContent = score;
+
+        button.classList.add("correct");
+
+    } else {
+
+        button.classList.add("wrong");
+
+        buttons[q.correct].classList.add("correct");
+
+    }
+
+    nextBtn.disabled = false;
+}
+
+nextBtn.onclick = () => {
+
+    currentQuestion++;
+
+    if (currentQuestion >= questions.length) {
+
+        finishQuiz();
+
+    } else {
+
+        loadQuestion();
+
+    }
+};
+
+function updateTimer() {
+
+    timeLeft--;
+
+    let minutes = Math.floor(timeLeft / 60);
+    let seconds = timeLeft % 60;
+
+    timerElement.textContent =
+        `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
+
+    if (timeLeft <= 0) {
+
+        clearInterval(timerInterval);
+
+        finishQuiz();
+
+    }
+}
+
+function finishQuiz() {
+
+    clearInterval(timerInterval);
+
+    document.getElementById("quizScreen").style.display = "none";
+    document.getElementById("resultScreen").style.display = "block";
+
+    document.getElementById("finalScore").textContent =
+        `${score} / ${questions.length}`;
+
+    let percentage = (score / questions.length) * 100;
+
+    let message = "";
+
+    if (percentage === 100) {
+        message = "Perfect score! Amazing work!";
+    }
+    else if (percentage >= 80) {
+        message = "Excellent! You really know your math!";
+    }
+    else if (percentage >= 60) {
+        message = "Good job! Keep practicing!";
+    }
+    else if (percentage >= 40) {
+        message = "Nice try! A little more practice will help.";
+    }
+    else {
+        message = "Keep practicing. You can improve!";
+    }
+
+    document.getElementById("message").textContent = message;
+}
+
+function restartQuiz() {
+
+    startQuiz();
+
+}
+
+startQuiz();
+
+</script>
+
+</body>
+</html>
+```
